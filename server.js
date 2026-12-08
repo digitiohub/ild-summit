@@ -7,6 +7,11 @@ const { DatabaseSync } = require('node:sqlite');
 
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'pacs@2026';
+// The default is public in the repo, so never let it reach production.
+if (process.env.NODE_ENV === 'production' && !process.env.ADMIN_PASSWORD) {
+  console.error('ADMIN_PASSWORD must be set in production.');
+  process.exit(1);
+}
 const SPECIALITIES = ['Chest Physician/Pulmonologist', 'Consulting Physician', 'Post-Graduate'];
 
 const db = new DatabaseSync(process.env.DB_FILE || path.join(__dirname, 'registrations.db'));
@@ -107,5 +112,7 @@ const server = http.createServer(async (req, res) => {
   send(res, 404, { error: 'Not found' });
 });
 
+// PID 1 in Docker ignores SIGTERM by default; exit promptly on redeploy (SQLite writes are synchronous).
+process.on('SIGTERM', () => process.exit(0));
 if (require.main === module) server.listen(PORT, () => console.log(`Form: http://localhost:${PORT}  Admin: http://localhost:${PORT}/admin`));
 module.exports = { server, validate };

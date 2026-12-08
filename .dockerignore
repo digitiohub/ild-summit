@@ -1,0 +1,5 @@
+.git
+*.db
+test.js
+README.md
+node_modules
