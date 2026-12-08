@@ -128,6 +128,6 @@ async function handle(req, res) {
 process.on('SIGTERM', () => process.exit(0));
 if (require.main === module) {
   ready.then(() => server.listen(PORT, () => console.log(`Form: http://localhost:${PORT}  Admin: http://localhost:${PORT}/admin`)))
-    .catch((err) => { console.error('Database not reachable:', err.message); process.exit(1); });
+    .catch((err) => { console.error('Database not reachable:', err.message || err.code); process.exit(1); });
 }
 module.exports = { server, validate, ready, db };
