@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PACS ILD's Summit 2026 — Registration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --maroon: #a5081c; --maroon-dark: #7c0615; --gold: #f7b318; --orange: #d4632a;
+    --ink: #2b2b2b; --muted: #6b6b6b; --line: #e4dcd6; --bg: #fbf7f2;
+    --grad: linear-gradient(90deg, #a91e2c 0%, #d4632a 50%, #f7b318 100%);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Barlow', system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  .stripe { height: 6px; background: var(--maroon); box-shadow: 0 6px 0 var(--gold); margin-bottom: 6px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 48px; display: grid; gap: 32px; grid-template-columns: 1fr; align-items: start; }
+  @media (min-width: 900px) { .wrap { grid-template-columns: 1fr 1fr; padding-top: 48px; } .flyer { position: sticky; top: 24px; } }
+  .flyer img { width: 100%; height: auto; display: block; border-radius: 10px; box-shadow: 0 10px 30px rgba(124, 6, 21, .12); }
+  .card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(124, 6, 21, .10); }
+  .card-head { background: var(--grad); color: #fff; padding: 22px 28px; }
+  .card-head h1 { margin: 0; font: 800 1.7rem/1.1 'Poppins', sans-serif; letter-spacing: .5px; text-transform: uppercase; }
+  .card-head p { margin: 6px 0 0; font-weight: 500; opacity: .95; }
+  form { padding: 26px 28px 30px; display: grid; gap: 18px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--maroon-dark); }
+  label span { color: var(--maroon); }
+  input, select { width: 100%; padding: 12px 14px; font: inherit; font-size: 1rem; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+  input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(247, 179, 24, .3); }
+  .mobile { display: flex; } .mobile b { padding: 12px 12px; border: 1.5px solid var(--line); border-right: 0; border-radius: 8px 0 0 8px; background: var(--bg); font-weight: 600; }
+  .mobile input { border-radius: 0 8px 8px 0; }
+  button { margin-top: 6px; padding: 14px; font: 700 1.05rem 'Poppins', sans-serif; letter-spacing: .5px; text-transform: uppercase; color: #fff; background: var(--maroon); border: 0; border-radius: 8px; cursor: pointer; transition: background .2s; }
+  button:hover { background: var(--maroon-dark); }
+  button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .msg { margin: 0; padding: 12px 14px; border-radius: 8px; font-weight: 500; }
+  .msg.err { background: #fde8ea; color: var(--maroon-dark); }
+  .done { padding: 40px 28px; text-align: center; }
+  .done .tick { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; background: var(--gold); color: #fff; font: 800 2rem/64px 'Poppins', sans-serif; }
+  .done h2 { margin: 0 0 8px; font: 700 1.4rem 'Poppins', sans-serif; color: var(--maroon); }
+  .event { padding: 0 28px 24px; color: var(--muted); font-size: .95rem; border-top: 1px dashed var(--line); padding-top: 16px; margin: 0; }
+  .event strong { color: var(--ink); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<main class="wrap">
+  <div class="flyer"><img src="/banner.png" alt="PACS ILD's Summit 2026 — Beyond Usual, Not Uncommon. 20 December 2026, 09:30 AM to 02:00 PM, Vivanta Bhubaneswar, Odisha." width="998" height="1400"></div>
+
+  <section class="card" aria-labelledby="title">
+    <div class="card-head">
+      <h1 id="title">Registration Form</h1>
+      <p>Fill in your details to confirm your participation.</p>
+    </div>
+
+    <form id="form" novalidate>
+      <div><label for="name">Name <span>*</span></label><input id="name" name="name" autocomplete="name" required maxlength="100"></div>
+      <div><label for="email">Email ID <span>*</span></label><input id="email" name="email" type="email" autocomplete="email" required maxlength="150"></div>
+      <div>
+        <label for="mobile">Mobile No. <span>*</span></label>
+        <div class="mobile"><b aria-hidden="true">+91</b><input id="mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" required></div>
+      </div>
+      <div>
+        <label for="speciality">Speciality <span>*</span></label>
+        <select id="speciality" name="speciality" required>
+          <option value="">Select speciality</option>
+          <option>Chest Physician/Pulmonologist</option>
+          <option>Consulting Physician</option>
+          <option>Post-Graduate</option>
+        </select>
+      </div>
+      <div><label for="city">City <span>*</span></label><input id="city" name="city" autocomplete="address-level2" required maxlength="100"></div>
+      <p id="msg" class="msg err" role="alert" hidden></p>
+      <button type="submit">Register</button>
+    </form>
+
+    <div id="done" class="done" hidden tabindex="-1">
+      <div class="tick" aria-hidden="true">✓</div>
+      <h2>Thank you for registering!</h2>
+      <p>We look forward to seeing you at PACS ILD's Summit 2026.</p>
+    </div>
+
+    <p class="event"><strong>20th December, 2026</strong> · 09:30 AM to 02:00 PM<br><strong>Vivanta</strong> Bhubaneswar, Near D. N. Regalia Mall, Kalinga Vihar, Patrapada, Kasipur, Odisha</p>
+  </section>
+</main>
+<script>
+  const form = document.getElementById('form'), msg = document.getElementById('msg');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.hidden = true;
+    const bad = [...form.elements].find((el) => el.willValidate && !el.checkValidity());
+    if (bad) { msg.textContent = `Please fill in a valid ${bad.labels[0].firstChild.textContent.trim()}.`; msg.hidden = false; bad.focus(); return; }
+    const btn = form.querySelector('button');
+    btn.disabled = true; btn.textContent = 'Submitting…';
+    try {
+      const r = await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error);
+      form.hidden = true;
+      const done = document.getElementById('done'); done.hidden = false; done.focus();
+    } catch (err) {
+      // Only plain Errors carry our API message; network/parse failures get a generic one.
+      msg.textContent = err.name === 'Error' && err.message ? err.message : 'Something went wrong. Please try again.'; msg.hidden = false;
+    } finally { btn.disabled = false; btn.textContent = 'Register'; }
+  });
+</script>
+</body>
+</html>

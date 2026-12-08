@@ -1,0 +1,8 @@
+{
+  "name": "pacs-ild-registration",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PACS ILD's Summit 2026 registration form + admin panel",
+  "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node server.js", "test": "node test.js" }
+}

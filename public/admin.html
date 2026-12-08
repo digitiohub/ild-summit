@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — PACS ILD's Summit 2026</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --maroon: #a5081c; --maroon-dark: #7c0615; --gold: #f7b318; --ink: #2b2b2b; --muted: #6b6b6b;
+    --line: #ece4de; --bg: #fbf7f2; --grad: linear-gradient(90deg, #a91e2c 0%, #d4632a 50%, #f7b318 100%);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Barlow', system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  .stripe { height: 6px; background: var(--maroon); box-shadow: 0 6px 0 var(--gold); margin-bottom: 6px; }
+  h1, h2 { font-family: 'Poppins', sans-serif; }
+  input, select { padding: 10px 12px; font: inherit; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; }
+  input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(247, 179, 24, .3); }
+  .btn { padding: 10px 18px; font: 600 .95rem 'Poppins', sans-serif; color: #fff; background: var(--maroon); border: 0; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn:hover { background: var(--maroon-dark); }
+  .btn.ghost { background: transparent; color: var(--maroon); border: 1.5px solid var(--maroon); }
+  .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* Login */
+  .login { max-width: 400px; margin: 10vh auto; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(124, 6, 21, .10); }
+  .login header { background: var(--grad); color: #fff; padding: 20px 26px; }
+  .login header h1 { margin: 0; font-size: 1.4rem; text-transform: uppercase; }
+  .login header p { margin: 4px 0 0; opacity: .95; }
+  .login form { padding: 24px 26px 28px; display: grid; gap: 14px; }
+  .login label { font-weight: 600; color: var(--maroon-dark); }
+  .err { margin: 0; color: var(--maroon); font-weight: 500; }
+
+  /* Dashboard */
+  .bar { background: #fff; border-bottom: 1px solid var(--line); }
+  .bar .in { max-width: 1200px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .bar h1 { margin: 0; font-size: 1.2rem; color: var(--maroon); }
+  .bar h1 small { display: block; font: 500 .85rem 'Barlow', sans-serif; color: var(--muted); }
+  .bar .actions { display: flex; gap: 8px; }
+  .main { max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .stat { background: #fff; border-radius: 10px; padding: 16px 18px; border-left: 5px solid var(--gold); box-shadow: 0 4px 14px rgba(124, 6, 21, .06); }
+  .stat:first-child { border-left-color: var(--maroon); }
+  .stat span { color: var(--muted); font-size: .9rem; }
+  .stat b { display: block; font: 700 1.8rem 'Poppins', sans-serif; color: var(--maroon-dark); }
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .filters input { flex: 1 1 260px; }
+  .table-wrap { background: #fff; border-radius: 10px; overflow-x: auto; box-shadow: 0 4px 14px rgba(124, 6, 21, .06); }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th { background: var(--maroon); color: #fff; text-align: left; padding: 12px 14px; font: 600 .85rem 'Poppins', sans-serif; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #fdfaf6; }
+  td.empty { text-align: center; color: var(--muted); padding: 32px; }
+  .count { color: var(--muted); margin: 0 0 8px; font-size: .9rem; }
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+
+<section class="login" id="login" hidden>
+  <header><h1>Admin Access</h1><p>Sign in with the admin password to view registration data.</p></header>
+  <form id="loginForm">
+    <label for="password">Admin Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <p class="err" id="loginErr" role="alert"></p>
+    <button class="btn" type="submit">Open Dashboard</button>
+  </form>
+</section>
+
+<div id="dash" hidden>
+  <div class="bar"><div class="in">
+    <h1>PACS ILD's Summit 2026<small>Registrations dashboard</small></h1>
+    <div class="actions">
+      <button class="btn ghost" id="refresh" type="button">Refresh</button>
+      <a class="btn" href="/api/admin/export.csv">Export CSV</a>
+      <button class="btn ghost" id="logout" type="button">Logout</button>
+    </div>
+  </div></div>
+  <main class="main">
+    <div class="stats" id="stats"></div>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Search name, email, mobile or city" aria-label="Search registrations">
+      <select id="spec" aria-label="Filter by speciality">
+        <option value="">All specialities</option>
+        <option>Chest Physician/Pulmonologist</option>
+        <option>Consulting Physician</option>
+        <option>Post-Graduate</option>
+      </select>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Name</th><th>Email ID</th><th>Mobile No.</th><th>Speciality</th><th>City</th><th>Registered On</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const SPECS = ['Chest Physician/Pulmonologist', 'Consulting Physician', 'Post-Graduate'];
+  let all = [];
+
+  async function load() {
+    const r = await fetch('/api/admin/registrations');
+    if (r.status === 401) { $('dash').hidden = true; $('login').hidden = false; $('password').focus(); return; }
+    all = await r.json();
+    $('login').hidden = true; $('dash').hidden = false;
+    renderStats(); render();
+  }
+
+  function renderStats() {
+    const items = [['Total Registrations', all.length], ...SPECS.map((s) => [s, all.filter((r) => r.speciality === s).length])];
+    $('stats').replaceChildren(...items.map(([label, n]) => {
+      const d = document.createElement('div'); d.className = 'stat';
+      d.append(Object.assign(document.createElement('span'), { textContent: label }), Object.assign(document.createElement('b'), { textContent: n }));
+      return d;
+    }));
+  }
+
+  function render() {
+    const q = $('q').value.trim().toLowerCase(), spec = $('spec').value;
+    const list = all.filter((r) => (!spec || r.speciality === spec) &&
+      (!q || [r.name, r.email, r.mobile, r.city].some((v) => v.toLowerCase().includes(q))));
+    $('count').textContent = `Showing ${list.length} of ${all.length}`;
+    if (!list.length) {
+      $('rows').innerHTML = `<tr><td class="empty" colspan="7">${all.length ? 'No matching entries.' : 'No registrations yet.'}</td></tr>`;
+      return;
+    }
+    // textContent only: entries are user input.
+    $('rows').replaceChildren(...list.map((r) => {
+      const tr = document.createElement('tr');
+      const when = new Date(r.created_at.replace(' ', 'T') + 'Z').toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+      for (const v of [r.id, r.name, r.email, '+91 ' + r.mobile, r.speciality, r.city, when]) tr.append(Object.assign(document.createElement('td'), { textContent: v }));
+      return tr;
+    }));
+  }
+
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('loginErr').textContent = '';
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('password').value }) });
+    if (!r.ok) { $('loginErr').textContent = 'Incorrect password.'; return; }
+    $('password').value = '';
+    load();
+  });
+  $('logout').addEventListener('click', async () => { await fetch('/api/admin/logout', { method: 'POST' }); load(); });
+  $('refresh').addEventListener('click', load);
+  $('q').addEventListener('input', render);
+  $('spec').addEventListener('change', render);
+  load();
+</script>
+</body>
+</html>
