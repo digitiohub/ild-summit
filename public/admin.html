@@ -133,7 +133,7 @@
     // textContent only: entries are user input.
     $('rows').replaceChildren(...list.map((r) => {
       const tr = document.createElement('tr');
-      const when = new Date(r.created_at.replace(' ', 'T') + 'Z').toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+      const when = new Date(r.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
       for (const v of [r.id, r.name, r.email, '+91 ' + r.mobile, r.speciality, r.city, when]) tr.append(Object.assign(document.createElement('td'), { textContent: v }));
       return tr;
     }));

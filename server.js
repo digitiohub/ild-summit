@@ -1,9 +1,9 @@
-// Zero-dependency server: node:http + node:sqlite (Node >= 22.13).
+// Server: node:http + Postgres (pg).
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { DatabaseSync } = require('node:sqlite');
+const { Pool } = require('pg');
 
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'pacs@2026';
@@ -14,12 +14,17 @@ if (process.env.NODE_ENV === 'production' && !process.env.ADMIN_PASSWORD) {
 }
 const SPECIALITIES = ['Chest Physician/Pulmonologist', 'Consulting Physician', 'Post-Graduate'];
 
-const db = new DatabaseSync(process.env.DB_FILE || path.join(__dirname, 'registrations.db'));
-db.exec(`CREATE TABLE IF NOT EXISTS registrations (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+if (!process.env.DATABASE_URL) {
+  console.error('DATABASE_URL must be set, e.g. postgres://user:pass@host:5432/db');
+  process.exit(1);
+}
+const db = new Pool({ connectionString: process.env.DATABASE_URL });
+db.on('error', (err) => console.error('Idle Postgres client error:', err.message)); // without this, a DB restart crashes the app
+const ready = db.query(`CREATE TABLE IF NOT EXISTS registrations (
+  id SERIAL PRIMARY KEY,
   name TEXT NOT NULL, email TEXT NOT NULL, mobile TEXT NOT NULL,
   speciality TEXT NOT NULL, city TEXT NOT NULL,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 )`);
 
 // shortcut: sessions live in memory, so admins re-login after a restart; move to the DB if that annoys.
@@ -61,7 +66,14 @@ const csvCell = (s) => `"${String(s).replace(/"/g, '""').replace(/^([=+\-@])/, "
 const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.css': 'text/css' };
 const STATIC = { '/': 'index.html', '/admin': 'admin.html', '/banner.png': 'banner.png' };
 
-const server = http.createServer(async (req, res) => {
+const server = http.createServer((req, res) => handle(req, res).catch((err) => {
+  console.error(err);
+  // A failed save must be visible to the user, never a silent success.
+  if (!res.headersSent) send(res, 500, { error: 'Server error, please try again in a moment.' });
+  else res.end();
+}));
+
+async function handle(req, res) {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
 
@@ -73,8 +85,8 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'POST' && p === '/api/register') {
     const { error, value } = validate(await readJson(req));
     if (error) return send(res, 400, { error });
-    db.prepare('INSERT INTO registrations (name, email, mobile, speciality, city) VALUES (?, ?, ?, ?, ?)')
-      .run(value.name, value.email, value.mobile, value.speciality, value.city);
+    await db.query('INSERT INTO registrations (name, email, mobile, speciality, city) VALUES ($1, $2, $3, $4, $5)',
+      [value.name, value.email, value.mobile, value.speciality, value.city]);
     return send(res, 201, { ok: true });
   }
 
@@ -95,13 +107,13 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'GET' && p === '/api/admin/registrations') {
-    return send(res, 200, db.prepare('SELECT * FROM registrations ORDER BY id DESC').all());
+    return send(res, 200, (await db.query('SELECT * FROM registrations ORDER BY id DESC')).rows);
   }
 
   if (req.method === 'GET' && p === '/api/admin/export.csv') {
-    const rows = db.prepare('SELECT * FROM registrations ORDER BY id').all();
+    const { rows } = await db.query('SELECT * FROM registrations ORDER BY id');
     const head = ['ID', 'Name', 'Email', 'Mobile', 'Speciality', 'City', 'Registered At (UTC)'];
-    const csv = [head, ...rows.map((r) => [r.id, r.name, r.email, r.mobile, r.speciality, r.city, r.created_at])]
+    const csv = [head, ...rows.map((r) => [r.id, r.name, r.email, r.mobile, r.speciality, r.city, r.created_at.toISOString().replace('T', ' ').slice(0, 19)])]
       .map((r) => r.map(csvCell).join(',')).join('\r\n');
     return send(res, 200, '﻿' + csv, {
       'Content-Type': 'text/csv; charset=utf-8',
@@ -110,9 +122,12 @@ const server = http.createServer(async (req, res) => {
   }
 
   send(res, 404, { error: 'Not found' });
-});
+}
 
 // PID 1 in Docker ignores SIGTERM by default; exit promptly on redeploy (SQLite writes are synchronous).
 process.on('SIGTERM', () => process.exit(0));
-if (require.main === module) server.listen(PORT, () => console.log(`Form: http://localhost:${PORT}  Admin: http://localhost:${PORT}/admin`));
-module.exports = { server, validate };
+if (require.main === module) {
+  ready.then(() => server.listen(PORT, () => console.log(`Form: http://localhost:${PORT}  Admin: http://localhost:${PORT}/admin`)))
+    .catch((err) => { console.error('Database not reachable:', err.message); process.exit(1); });
+}
+module.exports = { server, validate, ready, db };
